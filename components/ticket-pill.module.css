@@ -1,13 +1,7 @@
 /*
- * Il bottone a biglietto tondo del design system, dalla forma di Figma
- * (`Subtract.svg`), nella versione per la UI scura: tutto bianco, scritta
- * scura. Al passaggio del mouse e al fuoco da tastiera escono dall'interno i
- * due pallini di `Group 248.svg` (raggio 5), dello stesso colore del bottone;
- * niente bordo. Al clic bottone e pallini diventano oro, scritta nera.
- *
- * I pallini non cambiano mai forma né misura, scivolano soltanto: sono
- * disegnati sotto il corpo del bottone e da fermi stanno 14 unità più
- * dentro, coperti.
+ * Il bottone a biglietto tondo di Figma (Subtract.svg), versione per fondo
+ * scuro: bianco con scritta scura, oro al clic. I due pallini stanno sotto il
+ * corpo, 14 unità più dentro, e a hover e focus escono scivolando.
  */
 
 .pill {
@@ -21,7 +15,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Le due misure di Figma: «Medium» 40px e «Small» 32px, lo stesso disegno in scala. */
+/* le due misure di Figma: Medium 40px e Small 32px */
 .m {
   height: 40px;
   font-size: 1.0625rem;
@@ -41,10 +35,7 @@
   color: #000;
 }
 
-/*
- * La pressione sposta disegno e testo, non il link: le transizioni del link
- * (per esempio la salita nella barra) le decide chi lo usa.
- */
+/* il clic sposta solo disegno e testo: le transizioni del link le decide chi lo usa */
 .pill:active .shape,
 .pill:active .label {
   transform: translateY(1px);

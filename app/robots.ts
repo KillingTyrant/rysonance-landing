@@ -1,13 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "./site";
 
-/**
- * `robots.txt`: tutto il sito è aperto a tutti, motori di ricerca e crawler
- * delle IA compresi (GPTBot, ClaudeBot, PerplexityBot, Google-Extended…): la
- * landing deve poter comparire anche nelle loro risposte. La pagina della
- * cancellazione dalla wishlist non va bloccata qui: ha il suo `noindex`, e un
- * crawler bloccato non lo leggerebbe.
- */
+// Tutto aperto, anche ai crawler delle IA. La pagina di disiscrizione ha già
+// il suo noindex: se la bloccassi qui non verrebbe letto.
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/" },

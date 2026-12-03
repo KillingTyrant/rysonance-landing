@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { LiveWishlistForm } from "@/components/live-wishlist-form";
+import { GoogleTag } from "@/components/analytics/google-tag";
 
 export const metadata: Metadata = {
   title: "Iscriviti alla wishlist",
@@ -10,14 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/wishlist" },
 };
 
-/**
- * La pagina della sola iscrizione, per i link che puntano dritti al form.
- * Stesso form e stessa action della landing, con l'aspetto della sua
- * intestazione. Come la landing è pronta prima della visita, col form che
- * arriva dopo (vedi `LiveWishlistForm`).
- */
+// Solo il form, per i link che puntano dritti all'iscrizione.
 export default function Wishlist({ searchParams }: PageProps<"/wishlist">) {
-
   return (
     <main className="flex flex-1 flex-col bg-burgundy font-sans text-white">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 pt-8 pb-10">
@@ -37,6 +32,7 @@ export default function Wishlist({ searchParams }: PageProps<"/wishlist">) {
           </div>
         </div>
       </div>
+      <GoogleTag />
     </main>
   );
 }

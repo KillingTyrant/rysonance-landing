@@ -3,40 +3,29 @@
 import { Fragment, useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import styles from "./awakening-title.module.css";
 
-/** La frase, parola per parola. */
 const WORDS = ["Il", "mondo", "ha", "bisogno", "del", "tuo", "risveglio"];
 
-/**
- * Dove va a capo, come indice della parola che apre la riga nuova. Da tablet
- * due righe, divise dove si divide la frase (IL MONDO HA BISOGNO / DEL TUO
- * RISVEGLIO); sul telefono tre righe di larghezza simile (IL MONDO HA /
- * BISOGNO DEL / TUO RISVEGLIO), così la frase è più grande. Le misure del
- * testo stanno in `awakening-title.module.css`.
- */
+// Dove va a capo (indice della parola che apre la riga). Da tablet due righe,
+// IL MONDO HA BISOGNO / DEL TUO RISVEGLIO; sul telefono tre righe più o meno
+// uguali, così la frase viene più grande. Le misure stanno nel CSS.
 const BREAKS = { wide: [4], phone: [3, 5] };
 
-/** L'onda sotto il mouse, in em della frase. */
+// l'onda sotto il mouse, in em
 const WAVE = {
-  /** Quanto sale la lettera proprio sotto il puntatore. */
+  // quanto sale la lettera proprio sotto il puntatore
   height: 0.16,
-  /** Quanto è larga l'onda: oltre ~2,5 volte questo, le lettere stanno ferme. */
+  // larghezza dell'onda: oltre ~2,5 volte questo le lettere stanno ferme
   reach: 1.4,
-  /**
-   * Metà della distanza fra due creste: lontano dal puntatore il coseno porta
-   * le lettere un filo sotto la riga, prima di tornare ferme.
-   */
+  // mezza distanza tra due creste: lontano dal mouse il coseno porta le
+  // lettere un filo sotto la riga prima di fermarsi
   length: 3,
-  /** Quanto in fretta le lettere raggiungono la loro posizione, per fotogramma. */
+  // quanto in fretta le lettere raggiungono la posizione, a ogni frame
   ease: 0.16,
 };
 
-/**
- * Le lettere seguono il puntatore come un'onda: quelle sotto il mouse salgono,
- * le vicine un po' meno, ai lati scendono appena; uscito il mouse tornano al
- * loro posto. Solo con un mouse (non sul telefono) e senza movimento ridotto.
- * Gira solo mentre serve: fermi il mouse e le lettere, niente
- * `requestAnimationFrame`.
- */
+// Le lettere fanno l'onda sotto il mouse e tornano a posto quando esce. Solo
+// con un mouse vero e senza movimento ridotto. Il requestAnimationFrame gira
+// solo finché qualcosa si muove.
 function useWave(ref: RefObject<HTMLParagraphElement | null>) {
   useEffect(() => {
     const title = ref.current;
@@ -75,7 +64,7 @@ function useWave(ref: RefObject<HTMLParagraphElement | null>) {
       if (!frame) frame = requestAnimationFrame(tick);
     };
 
-    // Dove sta ogni lettera rispetto alla frase, senza lo spostamento dell'onda.
+    // dove sta ogni lettera, togliendo lo spostamento dell'onda
     const measure = () => {
       const box = title.getBoundingClientRect();
       const em = parseFloat(getComputedStyle(title).fontSize);
@@ -114,20 +103,14 @@ function useWave(ref: RefObject<HTMLParagraphElement | null>) {
   }, [ref]);
 }
 
-/**
- * La frase sul Void Monster, fra «Esplora» e gli Eco: in Sprat maiuscolo come
- * le parole a tutta larghezza, in bianco sul mostro.
- * Compare in dissolvenza mentre si scorre, una parola dopo l'altra, e col
- * mouse le lettere fanno l'onda (vedi `awakening-title.module.css` e
- * `useWave`). Chi usa un lettore di schermo legge la frase intera (lo `span`
- * nascosto): le lettere una per una sono solo disegno.
- *
- * Le maiuscole sono scritte e non `text-transform`: Chrome, con le lettere
- * spostate dall'onda, a volte le disegnava minuscole.
- *
- * Va messa dentro un container query (`@container`) largo quanto la pagina:
- * la misura del testo segue la sua larghezza.
- */
+// La frase sul Void Monster, tra «Esplora» e gli Eco. Le parole compaiono una
+// dopo l'altra mentre si scorre e col mouse le lettere fanno l'onda. I lettori
+// di schermo leggono lo span nascosto con la frase intera.
+//
+// Maiuscole scritte a mano e non text-transform: con le lettere spostate
+// dall'onda, Chrome ogni tanto le disegnava minuscole.
+//
+// Va dentro un @container largo quanto la pagina: la misura segue quello.
 export function AwakeningTitle({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   useWave(ref);
@@ -141,13 +124,13 @@ export function AwakeningTitle({ className = "" }: { className?: string }) {
       <span aria-hidden="true">
         {WORDS.map((word, i) => (
           <Fragment key={i}>
-            {/* Lo spazio c'è sempre: dove la riga va a capo, il browser lo toglie. */}
+            {/* lo spazio c'è sempre, dove va a capo lo toglie il browser */}
             {i > 0 && " "}
             {BREAKS.wide.includes(i) && <br className={styles.wide} />}
             {BREAKS.phone.includes(i) && <br className={styles.phone} />}
             <span
               className={styles.word}
-              // L'ordine della parola nella frase: le prime compaiono prima.
+              // le prime parole compaiono prima
               style={{ "--i": i } as CSSProperties}
             >
               {[...word.toLocaleUpperCase("it")].map((letter, k) => (

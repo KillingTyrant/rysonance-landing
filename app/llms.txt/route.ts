@@ -2,16 +2,8 @@ import { FAQS } from "@/components/landing/faqs";
 import { SOCIAL } from "@/components/layout/social";
 import { SITE_SUMMARY, SITE_URL } from "../site";
 
-/**
- * `/llms.txt`: la scheda del sito per gli assistenti e i motori di risposta
- * basati sull'IA (ChatGPT, Claude, Perplexity, le risposte di Google…), nel
- * formato proposto su llmstxt.org: un Markdown breve con cos'è il sito e i
- * link che contano. Solo fatti che sono già scritti sulla landing: se cambia
- * un testo lì, va cambiato anche qui. Generato alla build, col dominio di
- * produzione: non legge niente della singola richiesta, quindi con i Cache
- * Components si prepara da solo una volta e basta.
- */
-
+// llms.txt (formato di llmstxt.org): una scheda in markdown per ChatGPT,
+// Perplexity & co. Se cambiano i testi della landing, aggiornare anche qui.
 export function GET() {
   const body = `# Rysonance
 

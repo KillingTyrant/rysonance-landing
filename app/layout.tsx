@@ -1,37 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
+import { GOOGLE_TAG_SETUP } from "@/components/analytics/google-ads";
 import { Footer } from "@/components/layout/footer";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "./site";
 
-/**
- * I font del brand, self-hosted da `assets/fonts` (next/font/local li serve
- * dal nostro dominio, con le metriche di fallback per evitare il salto).
- *
- * Cabinet Grotesk (ITF, Fontshare): titoli e testo. È variabile sull'asse
- * `wght` 100–900, quindi un solo file copre tutti i pesi.
- */
+// Cabinet Grotesk variabile (100-900): un file solo per tutti i pesi.
 const cabinet = localFont({
   src: "../assets/fonts/CabinetGrotesk-Variable.woff2",
   weight: "100 900",
   variable: "--font-cabinet",
 });
 
-/**
- * Sprat Condensed, in due pesi statici: Thin (100) per le parole a tutta
- * larghezza (COMBATTI, IMMAGINA) e Light (300), un peso sopra, per la frase sul
- * Void Monster: lo Sprat più è piccolo più vuole peso, e la frase è molto più
- * piccola delle due parole. Ognuno lo chiede col suo `font-thin`/`font-light`:
- * senza, il peso normale (400) prenderebbe il Light.
- * Statici e non il variabile: SpratVF ha assi fuori standard (`wght` 10–200,
- * `wdth` 100–200), che `font-weight` e `font-stretch` non raggiungono, e
- * servirebbe pilotarli a mano con `font-variation-settings`.
- *
- * `preload: false`: stanno a metà e in fondo alla pagina, e non serve che
- * arrivino prima di quello che si legge subito. Il browser scarica ogni peso
- * solo quando un testo lo usa.
- */
+// Sprat Condensed: Thin per COMBATTI/IMMAGINA, Light per la frase sul mostro
+// e i nomi dei popoli (più piccoli, hanno bisogno di più peso). Uso i due statici perché il variabile
+// ha assi non standard che font-weight non raggiunge.
+// preload false: in alto c'è solo il nome del popolo nello slider, e solo da desktop.
 const sprat = localFont({
   src: [
     { path: "../assets/fonts/Sprat-CondensedThin.woff2", weight: "100" },
@@ -41,19 +26,13 @@ const sprat = localFont({
   preload: false,
 });
 
-/**
- * Metadata di tutto il sito (titolo, descrizione e dominio in `site.ts`).
- * Le pagine aggiungono il loro indirizzo canonico (`alternates`), che qui
- * varrebbe per tutte. L'immagine per i social è `opengraph-image.jpg` (con la
- * descrizione in `opengraph-image.alt.txt`), le icone le genera Next dai file
- * app/favicon.ico, app/icon.svg e app/apple-icon.tsx.
- */
+// Metadata comuni. Il canonical lo mette ogni pagina.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_TITLE, template: `%s — ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  // Google le ignora, altri motori le leggono ancora.
+  // Google le ignora, ma altri motori le leggono ancora
   keywords: [
     "gioco di ruolo da tavolo",
     "GdR",
@@ -61,7 +40,6 @@ export const metadata: Metadata = {
     "giochi di ruolo per principianti",
     "gioco di ruolo online",
     "gioco di ruolo con app",
-    "party",
     "Rysonance",
   ],
   category: "games",
@@ -77,10 +55,7 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
-  // Anteprime grandi e testo intero: così Google (anche nelle risposte delle
-  // ricerche con l'IA) può mostrare l'illustrazione e citare il testo per
-  // intero. La pagina della cancellazione dalla wishlist dice di no per conto
-  // suo.
+  // anteprime grandi e snippet completi (anche per le risposte AI di Google)
   robots: {
     index: true,
     follow: true,
@@ -95,7 +70,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // La barra del browser su mobile prende il colore dell'intestazione.
+  // colore della barra del browser su mobile
   themeColor: "#3f0517",
 };
 
@@ -106,17 +81,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${cabinet.variable} ${sprat.variable} h-full antialiased`}
     >
       <head>
-        {/*
-          * Il widget di iubenda (qui sotto) scarica a sua volta il banner dei
-          * cookie da cdn.iubenda.com: aprendo subito la connessione, il banner
-          * arriva un giro di rete prima (sulle connessioni lente è mezzo
-          * secondo e più).
-          */}
+        {/* il widget di iubenda scarica il banner da qui, apriamo la connessione prima */}
         <link rel="preconnect" href="https://cdn.iubenda.com" />
-        {/* Snippet iubenda: deve essere un <script> sincrono nell'HTML del server, altrimenti la verifica
-            di iubenda non lo trova e il blocco automatico non intercetta gli script caricati prima.
-            Prima dell'idratazione il widget inserisce in <head> un altro <script> (core-it.js) senza
-            async, che React abbina a questo: da qui suppressHydrationWarning. */}
+        {/*
+          * Lo snippet di iubenda deve essere sincrono e nell'HTML del server,
+          * sennò la loro verifica non lo trova e il blocco automatico non
+          * funziona. suppressHydrationWarning perché inserisce core-it.js
+          * prima dell'idratazione.
+          */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script
           type="text/javascript"
@@ -125,6 +97,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="flex min-h-full flex-col">
+        {/*
+          * gtag e il consenso di riserva, prima di tutto il resto della pagina
+          * (perché non nell'head: vedi google-ads.ts). Niente finché non c'è
+          * l'ID di Google Ads.
+          */}
+        {GOOGLE_TAG_SETUP && (
+          <script
+            suppressHydrationWarning
+            dangerouslySetInnerHTML={{ __html: GOOGLE_TAG_SETUP }}
+          />
+        )}
         {children}
         <Footer />
         <Script

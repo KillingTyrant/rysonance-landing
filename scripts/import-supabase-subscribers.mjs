@@ -1,10 +1,9 @@
 /**
- * Una tantum: porta su Mailchimp gli iscritti che stavano su Supabase, con la
- * prova del consenso (IP e ora dell'iscrizione) e l'attribuzione come tag.
- * Dopo, il progetto Supabase si può cancellare senza perdere niente; prima,
- * no: per chi si è iscritto finora, la prova del consenso sta solo lì.
+ * Da lanciare una volta sola: porta su Mailchimp gli iscritti di Supabase con
+ * la prova del consenso (IP e ora) e l'attribuzione come tag. Prima di questo
+ * non cancellate Supabase: per i vecchi iscritti il consenso sta solo lì.
  *
- * L'input è il CSV di questa query, scaricato dall'SQL editor di Supabase:
+ * Il CSV viene da questa query nell'SQL editor di Supabase:
  *
  *   select email, consent_at, consent_ip,
  *          referrer, utm_source, utm_medium, utm_campaign
@@ -12,22 +11,19 @@
  *     where status = 'subscribed'
  *     order by consent_at;
  *
- * Uso (prima a vuoto, poi davvero):
+ * Prima a vuoto, poi davvero:
  *
  *   node --env-file=.env.local scripts/import-supabase-subscribers.mjs iscritti.csv --dry-run
  *   node --env-file=.env.local scripts/import-supabase-subscribers.mjs iscritti.csv
  *
- * Va lanciato PRIMA di attivare l'automazione di benvenuto: un contatto
- * aggiunto via API conta come ingresso in lista, e questi il benvenuto
- * l'hanno già ricevuto da n8n.
+ * Va fatto PRIMA di accendere l'automazione di benvenuto, sennò questi
+ * ricevono il benvenuto due volte (l'hanno già avuto da n8n).
  *
- * Chi è già su Mailchimp, in qualunque stato, si salta: se nel frattempo si è
- * disiscritto resta disiscritto, e se si è iscritto di nuovo dal form il suo
- * consenso più recente non viene sovrascritto da quello vecchio. Quindi
- * rilanciarlo è sicuro.
+ * Chi è già su Mailchimp si salta, in qualunque stato: così non si riscrive il
+ * consenso di chi si è riscritto dal form e non si riiscrive chi è uscito.
+ * Rilanciarlo non fa danni.
  *
- * Il CSV contiene dati personali: non va committato, e va cancellato quando
- * l'import è finito.
+ * Il CSV ha dati personali: non committatelo e cancellatelo a import finito.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -56,7 +52,7 @@ if (!apiKey || !audienceId || !datacenter) {
 const base = `https://${datacenter}.api.mailchimp.com/3.0`;
 const auth = `Basic ${Buffer.from(`rysonance-import:${apiKey}`).toString("base64")}`;
 
-/** CSV con i campi fra virgolette quando serve, come lo esporta Supabase. */
+// CSV con le virgolette dove servono, come lo esporta Supabase
 function parseCsv(text) {
   const rows = [];
   let row = [];
@@ -100,10 +96,8 @@ function parseCsv(text) {
   );
 }
 
-/**
- * `timestamptz` esce da Postgres come `2026-09-03 10:12:33.123456+00`, che
- * `Date` non legge in modo affidabile: lo si porta a ISO prima di parsarlo.
- */
+// Postgres dà timestamptz come "2026-09-03 10:12:33.123456+00", che Date non
+// legge bene ovunque: prima lo portiamo a ISO
 function toIso(value) {
   if (!value) return null;
 
@@ -119,14 +113,14 @@ function toIso(value) {
     : date.toISOString().replace(/\.\d{3}Z$/, "+00:00");
 }
 
-/** Stesso formato di `attributionTags` in app/wishlist/attribution.ts. */
+// stesso formato di attributionTags in app/wishlist/attribution.ts
 function tagsOf(row) {
   const tags = [];
 
   try {
     if (row.referrer) tags.push(`referrer:${new URL(row.referrer).host}`);
   } catch {
-    // Un referrer che non è una URL non è una sorgente.
+    // un referrer che non è un URL non è una sorgente
   }
 
   for (const field of ["utm_source", "utm_medium", "utm_campaign"]) {

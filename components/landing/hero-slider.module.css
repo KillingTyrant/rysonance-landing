@@ -1,8 +1,6 @@
 /*
- * La barra di avanzamento dello slide attivo. È lei a dare il tempo: alla fine
- * dell'animazione (`animationend`) lo slider passa al successivo. Così mettere
- * in pausa vuol dire solo fermare l'animazione, e la barra riparte da dove si
- * era fermata, senza un timer JavaScript da tenere allineato.
+ * La barra dello slide attivo dà il tempo: a fine animazione si passa al
+ * successivo. Così la pausa è solo fermare l'animazione, niente timer JS.
  */
 .fill {
   transform-origin: left;
@@ -19,10 +17,8 @@
 }
 
 /*
- * In pausa: col pulsante, quando lo slider è fuori dallo schermo, col mouse
- * sopra (solo dove esiste davvero un hover, non sui touch) e con un controllo
- * a fuoco da tastiera (`:focus-visible`, così un clic del mouse non lo blocca
- * per sempre).
+ * In pausa col pulsante, fuori schermo, col mouse sopra (solo dove c'è hover)
+ * e col focus da tastiera (focus-visible, così un clic non la blocca per sempre).
  */
 .paused .fill,
 .slider:has(:focus-visible) .fill {
@@ -36,9 +32,8 @@
 }
 
 /*
- * Movimento ridotto: niente avanzamento automatico. Senza animazione non
- * arriva mai `animationend`; la barra resta piena a segnare lo slide attivo e
- * si cambia coi controlli o con lo swipe.
+ * Con movimento ridotto niente avanzamento: la barra resta piena e si cambia
+ * coi controlli o con lo swipe.
  */
 @media (prefers-reduced-motion: reduce) {
   .fill {

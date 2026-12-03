@@ -1,29 +1,20 @@
 /*
- * Il bottone a biglietto dei layout, la CTA primaria (l'iscrizione alla
- * wishlist, le card degli Eco): un rettangolo con i quattro angoli scavati.
+ * Il bottone a biglietto della CTA: un rettangolo con i quattro angoli scavati.
+ * ::before è la forma intera (il bordo), ::after la stessa forma rientrata di
+ * --line (il riempimento e i due pallini). La forma sta sugli pseudo-elementi
+ * perché una mask sul bottone taglierebbe anche l'outline del focus.
  *
- * Tre strati, tutti con la stessa forma:
- * - `::before`, la forma intera: è il colore del bordo (`--edge`);
- * - `::after`, la stessa forma rientrata di `--line`: il riempimento
- *   (`--fill`) e i due pallini, nel colore del testo. Quando bordo e
- *   riempimento hanno lo stesso colore il bordo non si vede;
- * - il testo.
- * La forma sta sugli pseudo-elementi e non sul bottone: una `mask` ritaglia
- * anche l'`outline`, e il focus da tastiera sparirebbe.
- *
- * I pallini, come in Figma (`Group 248.svg`), stanno all'interno davanti alle
- * tacche. Da fermi sono fuori dal bottone e non si vedono; al passaggio del
- * mouse, al fuoco da tastiera e al clic entrano scorrendo da fuori verso
- * l'interno (si anima la loro `background-position`).
+ * I pallini (come in Figma) da fermi stanno fuori; a hover, focus e clic
+ * entrano scorrendo (si anima la background-position).
  */
 .ticket {
   --notch: 0.8rem;
   --line: 2px;
-  /* I pallini scalano con le tacche: in Figma sono il 70% della tacca. */
+  /* in Figma il pallino è il 70% della tacca */
   --dot: calc(var(--notch) * 0.7);
-  /* Dove sta il centro del pallino, dal bordo del bottone. */
+  /* centro del pallino, dal bordo */
   --dot-x: calc(var(--notch) * 1.05);
-  /* Da fermi: appena fuori dal bordo. */
+  /* da fermi, appena fuori */
   --dot-at: calc(var(--dot) * -1);
   --edge: var(--ticket-bg);
   --fill: var(--ticket-bg);
@@ -42,7 +33,7 @@
   z-index: -1;
 }
 
-/* Il bordo: un cerchio trasparente per angolo, ogni gradiente copre un quarto. */
+/* il bordo: un buco tondo per angolo, ogni gradiente copre un quarto */
 .ticket::before {
   inset: 0;
   background: var(--edge);
@@ -57,10 +48,8 @@
 }
 
 /*
- * Il riempimento, rientrato di `--line`. Le tacche hanno lo stesso centro di
- * quelle del bordo (gli angoli esterni, a `--line` fuori da questo riquadro)
- * e un raggio più grande di `--line`: così il bordo è spesso uguale anche
- * lungo le curve.
+ * Il riempimento. Le tacche hanno lo stesso centro di quelle del bordo ma il
+ * raggio più grande di --line, così il bordo resta spesso uguale sulle curve.
  */
 .ticket::after {
   inset: var(--line);
@@ -87,10 +76,7 @@
       51% 51% no-repeat;
 }
 
-/*
- * I pallini entrano. Il passaggio del mouse solo dove esiste davvero (non sui
- * touch, dove resterebbe acceso dopo il tocco); il clic vale ovunque.
- */
+/* hover solo dove c'è un mouse: sul touch resterebbe acceso dopo il tocco */
 @media (hover: hover) {
   .ticket:hover {
     --dot-at: calc(var(--dot-x) - var(--line) - var(--dot) / 2);
@@ -111,10 +97,7 @@
   outline-offset: 3px;
 }
 
-/*
- * Oro (su fondo scuro), col testo bordeaux. Al passaggio solo i pallini, nel
- * colore del testo; al clic sfondo nero, bordo, testo e pallini oro.
- */
+/* oro con testo bordeaux; al clic fondo nero e tutto oro */
 .gold {
   --ticket-bg: var(--color-gold);
   color: var(--color-burgundy);
@@ -125,12 +108,7 @@
   color: var(--color-gold);
 }
 
-/*
- * Inchiostro (su fondo chiaro), testo bianco, come nelle tavole del design
- * system: al passaggio resta il bordo, il fondo diventa chiaro
- * (`--ticket-surface`, il bianco delle card) e testo e pallini sono
- * d'inchiostro; al clic torna pieno, coi pallini bianchi.
- */
+/* inchiostro con testo bianco; a hover il fondo diventa bianco e il testo scuro */
 .ink {
   --ticket-bg: var(--color-ink);
   --ticket-surface: #fff;
