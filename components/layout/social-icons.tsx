@@ -4,29 +4,20 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { SOCIAL } from "./social";
 import styles from "./social-icons.module.css";
 
-/**
- * Quando entrano le icone, in ms dal momento in cui la barra si compatta: il
- * bottone «Iscriviti» sale dopo 300ms e ci mette 190ms (le sue classi in
- * `navbar.tsx`, `delay-300 duration-190`), le icone partono appena ha finito.
- * Se cambiano i tempi del bottone, vanno cambiati anche qui.
- */
+// Le icone partono quando il bottone ha finito: delay 300 + durata 190
+// (le classi del bottone in navbar.tsx). Se cambiano lì, cambiarli anche qui.
 const CENTER_DELAY = 300 + 190;
-/** Le due ai lati arrivano poco dopo quella centrale. */
+// le due laterali arrivano poco dopo
 const SIDES_DELAY = CENTER_DELAY + 80;
-/** Quanto trema l'icona di Discord prima che compaia «In arrivo». */
 const SHAKE_MS = 420;
-/** Dopo un tocco (telefono) o un Invio, quanto resta «In arrivo». */
+// quanto resta "In arrivo" dopo un tap
 const TAP_OPEN_MS = 2200;
 
-/** Le classi comuni del movimento: entrano piano, escono svelte. */
 const MOVE = "transition-[translate,opacity] motion-reduce:transition-none";
 const IN = "duration-250 ease-out";
 const OUT = "opacity-0 duration-200 ease-in";
 
-/**
- * Le icone del design (`Mockup screen_Landing1`: InstagramLogo, TiktokLogo,
- * DiscordLogo, 32×32), nel colore del testo invece del grigio del file.
- */
+// icone dal mockup (32x32), colorate col testo
 const ICON = "size-5 md:size-6";
 
 function InstagramIcon() {
@@ -53,36 +44,21 @@ function DiscordIcon({ className = "" }: { className?: string }) {
   );
 }
 
-/** Il cerchio cliccabile attorno a ogni icona: 32px sul telefono, 40px dal tablet. */
+// area cliccabile: 32px su mobile, 40 da tablet
 const HIT =
   "flex size-8 items-center justify-center rounded-full text-white/80 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:size-10";
 
-/**
- * Le icone social al centro della barra in alto: Instagram, TikTok, Discord.
- * Compaiono quando la barra si compatta, appena il bottone «Iscriviti» ha
- * finito di salire (`CENTER_DELAY`): quella centrale sale dal
- * fondo della barra come il bottone, le due ai lati arrivano dai lati e si
- * mettono in posizione. Tornando in cima escono subito, insieme al bottone.
- * Nascoste sono `inert`, fuori dal tab e dai lettori di schermo.
- *
- * Instagram e TikTok aprono il profilo in una nuova scheda. Discord non c'è
- * ancora: al passaggio del mouse, al fuoco da tastiera o al tocco l'icona
- * trema e poi compare «In arrivo» sotto la barra (dopo un tocco o un Invio
- * resta 2,2s; Esc la chiude). Con il movimento ridotto niente tremolio e
- * niente movimento: le icone compaiono e basta.
- *
- * Ogni icona sta in un riquadro alto quanto la barra che la taglia solo in
- * verticale (`overflow-y-clip`): quella centrale sale dal bordo della barra,
- * quelle ai lati scorrono di lato senza essere tagliate. Il movimento sta su
- * un involucro e il colore al passaggio sul link: una sola `transition` per
- * tutti e due si sovrascriverebbe (e il colore aspetterebbe il ritardo).
- */
+// Icone social al centro della navbar. TikTok sale dal basso, le altre due
+// arrivano dai lati. Discord non c'è ancora: trema e mostra "In arrivo"
+// (hover, focus o tap; Esc lo chiude).
+// Il movimento sta su un wrapper e il colore sul link, sennò le due transition
+// si pestano i piedi e anche l'hover aspetterebbe il delay.
 export function SocialIcons({ shown }: { shown: boolean }) {
   const tooltipId = useId();
   const [phase, setPhase] = useState<"idle" | "shake" | "open">("idle");
   const [shakes, setShakes] = useState(0);
   const timers = useRef<number[]>([]);
-  // Il tipo dell'ultimo puntatore premuto: "" per la tastiera.
+  // "" = tastiera
   const lastPointer = useRef("");
 
   const clear = () => {
@@ -93,7 +69,7 @@ export function SocialIcons({ shown }: { shown: boolean }) {
     clear();
     setPhase("idle");
   };
-  /** Trema, poi «In arrivo»; con `holdMs` si richiude da solo. */
+  // trema, poi "In arrivo"; con holdMs si richiude da solo
   const open = (holdMs?: number) => {
     clear();
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -108,12 +84,11 @@ export function SocialIcons({ shown }: { shown: boolean }) {
     if (holdMs) after((still ? 0 : SHAKE_MS) + holdMs, () => setPhase("idle"));
   };
 
-  // La barra torna in cima: via anche il messaggio.
+  // barra di nuovo in cima: chiudo il messaggio
   useEffect(() => {
     if (shown) return;
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
-    // Si azzera insieme alla barra, non a ogni render.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPhase("idle");
   }, [shown]);
@@ -140,7 +115,7 @@ export function SocialIcons({ shown }: { shown: boolean }) {
             href={SOCIAL.instagram}
             target="_blank"
             rel="noopener noreferrer"
-            // iubenda aggiunge `data-cmp-ab` ai link esterni prima dell'idratazione.
+            // iubenda aggiunge data-cmp-ab ai link esterni prima dell'idratazione
             suppressHydrationWarning
             aria-label="Instagram di Rysonance (si apre in una nuova scheda)"
             className={HIT}
@@ -168,7 +143,7 @@ export function SocialIcons({ shown }: { shown: boolean }) {
         </div>
       </div>
 
-      {/* Il riquadro comprende anche il messaggio: passandoci sopra resta aperto. */}
+      {/* include anche il messaggio, così passandoci sopra resta aperto */}
       <div
         className="relative flex h-full items-center"
         onPointerEnter={(e) => e.pointerType === "mouse" && open()}
@@ -187,7 +162,7 @@ export function SocialIcons({ shown }: { shown: boolean }) {
                 lastPointer.current = e.pointerType;
               }}
               onClick={() => {
-                // Col mouse ci pensa il passaggio; qui il tocco e la tastiera.
+                // col mouse basta l'hover, qui gestisco tap e tastiera
                 if (lastPointer.current !== "mouse") open(TAP_OPEN_MS);
                 lastPointer.current = "";
               }}

@@ -17,18 +17,10 @@ import { PHONE } from "./breakpoints";
 import { pageTop } from "./page-top";
 import { WRAP } from "./wrap";
 
-/**
- * Le quattro voci della sezione, nell'ordine in cui si accendono. Ogni voce ha
- * la sua immagine, dentro un box (`BOX`): schermate dell'app o pagine del
- * regolamento sulle illustrazioni di Rysonance, con una parola grande in fondo
- * (Immagina, Condividi, Gioca ovunque, Migliora). Solo arte nostra: le
- * immagini di prova dell'app non lo sono, e vanno tolte prima di fotografarla.
- *
- * Il box ha le proporzioni dell'immagine di «Il digitale al servizio
- * dell’immaginazione» (`BOX_RATIO`, oggi 1080×1382): quella ci entra tutta,
- * anche negli angoli arrotondati. Le altre vanno esportate con le stesse
- * proporzioni; se cambiano di poco, `object-cover` taglia quel poco.
- */
+// Le quattro voci, nell'ordine in cui si accendono. Solo arte nostra: le
+// immagini di prova dell'app vanno tolte prima di fare gli screenshot.
+// Il box prende le proporzioni dell'immagine di "immaginazione" (1080×1382),
+// così quella entra tutta. Le altre esportatele uguali, sennò object-cover taglia.
 const ITEMS = [
   {
     title: "Il digitale al servizio dell’immaginazione",
@@ -52,13 +44,8 @@ const ITEMS = [
   },
 ] as const;
 
-/**
- * L'immagine di una carta, a tutta carta. `sizes`: ogni elenco di carte c'è
- * solo da una parte della soglia del telefono (48rem), dall'altra è nascosto e
- * largo zero.
- * suppressHydrationWarning: iubenda aggiunge `data-cmp-info` alle <img> prima
- * dell'idratazione.
- */
+// sizes: ogni elenco di carte esiste solo da un lato dei 48rem, dall'altro è
+// nascosto. suppressHydrationWarning perché iubenda mette data-cmp-info sulle img.
 function CardImage({
   item,
   sizes,
@@ -78,48 +65,28 @@ function CardImage({
   );
 }
 
-/**
- * Le proporzioni del box, prese dall'immagine di «Il digitale al servizio
- * dell’immaginazione» (larghezza / altezza, come le vuole `aspect-ratio`):
- * cambiando quell'immagine il box la segue.
- */
+// cambiando l'immagine di "immaginazione" il box la segue
 const BOX_RATIO = `${immaginazione.width} / ${immaginazione.height}`;
 
-/**
- * Il box delle immagini: solo l'immagine, senza fondo né bordo, con gli angoli
- * arrotondati come il riquadro delle domande frequenti (stesso raggio), nelle
- * proporzioni di `BOX_RATIO` (la variabile `--box-ratio` sulla sezione).
- */
+// niente fondo né bordo, stesso raggio del riquadro delle FAQ
 const BOX = "relative aspect-(--box-ratio) overflow-hidden rounded-[1.25rem]";
 
-/** Telefono: il box è largo quanto la colonna (al massimo 30,5rem, come `NARROW`). */
+// telefono: largo quanto la colonna (max 30,5rem)
 const PHONE_SIZES = "(min-width: 48rem) 1px, min(calc(100vw - 2.5rem), 30.5rem)";
-/** Da tablet: il box è largo quanto la sua colonna, al massimo 26rem. */
+// da tablet: max 26rem
 const CARD_SIZES = "(min-width: 48rem) 26rem, 1px";
 
-/** Quanto si scorre per ogni voce, in altezze di schermo (come nella demo GSAP). */
+// quanto si scorre per ogni voce, in altezze di schermo
 const STEP = 0.5;
 
-/**
- * Quanto si ingrandisce la voce accesa (`scale-120`): oltre a diventare oro e
- * Bold cresce, così si capisce che è lei a seguire lo scroll. È un
- * ingrandimento (`scale`) e non una misura del testo: non sposta le altre voci
- * né la linea oro. Su tablet, dove le voci vanno a capo, il testo va a capo
- * prima (`md:max-w-[83%]`, cioè 1/1,2), così anche accesa resta nella sua
- * colonna; da desktop sta su una riga (vedi sopra).
- */
+// La voce accesa cresce, così si capisce che segue lo scroll. È uno scale e non
+// una misura del font, quindi non sposta le altre voci né la linea. Su tablet il
+// testo va a capo all'83% (1/1,2) perché, ingrandito, resti nella colonna.
 const GROW = "scale-120";
 
-/**
- * Il parallasse del mostro dietro la sezione ferma: mentre la linea oro
- * scende, il mostro sale di `--monster-drift`, un tratto deciso in
- * `app/page.tsx` (`--monster-drift-max`: fino al 27% dello schermo, meno dove
- * la frase sul mostro ha poco posto). Il pezzo di mostro che continua sotto la
- * sezione parte più in basso dello stesso tratto, così a fine sezione i due
- * combaciano. Il tratto lo accende lo script (`--monster-drift` sulla sezione
- * #eco, la madre di questa): senza JavaScript e con il movimento ridotto vale
- * zero, il mostro resta fermo e la giunta torna quella di sempre.
- */
+// Di quanto sale il mostro mentre la sezione è ferma (il massimo lo decide
+// app/page.tsx). Il pezzo sotto la sezione parte più in basso dello stesso
+// tratto, così alla fine combaciano. Senza JS o con movimento ridotto sta fermo.
 const DRIFT_ON = "var(--monster-drift-max, 0px)";
 
 const subscribePhone = (onChange: () => void) => {
@@ -127,9 +94,8 @@ const subscribePhone = (onChange: () => void) => {
   query.addEventListener("change", onChange);
   return () => query.removeEventListener("change", onChange);
 };
-// Sul server il telefono non si conosce: si disegna come se non lo fosse. Il
-// primo disegno è comunque lo stesso (prima voce accesa), e l'impaginazione la
-// fanno le classi `md:`, non questo valore.
+// sul server non sappiamo se è un telefono: il primo disegno è uguale lo stesso,
+// l'impaginazione la fanno le classi md:
 const usePhone = () =>
   useSyncExternalStore(
     subscribePhone,
@@ -137,50 +103,19 @@ const usePhone = () =>
     () => false,
   );
 
-/**
- * «Il gioco di ruolo, reinventato per le nuove generazioni.» (la sezione
- * «Esplora»), sul modello della demo GSAP «lateral pin indicator»: la sezione
- * resta ferma mentre si scorre, la linea oro a sinistra della lista si
- * allunga, la voce corrente si accende (oro, Bold e più grande) e nel box
- * l'immagine cambia in dissolvenza. Finite le voci, la sezione riparte con la
- * pagina.
- *
- * Niente GSAP: il blocco è `position: sticky` dentro una sezione alta 100svh
- * più mezzo schermo per voce, e l'avanzamento è la frazione di quell'altezza
- * già scorsa. Basta un ascoltatore di scroll, raggruppato per frame: la linea
- * si aggiorna direttamente sul DOM (un `transform`, niente render), lo stato
- * React cambia solo quando cambia la voce.
- *
- * Tre misure:
- * - telefono (`PHONE`): nessun blocco, la sezione scorre come le altre: il
- *   titolo, le quattro carte una sotto l'altra (ognuna col suo titolo) e il
- *   form. La lista con la linea oro lì non c'è: serve solo all'avanzamento,
- *   e ripeterebbe i titoli delle carte;
- * - tablet (`md`): blocco fermo e impaginazione orizzontale come su desktop,
- *   in due colonne uguali (carta e lista vicine), con le voci che possono
- *   andare a capo;
- * - desktop (`lg`): la colonna di destra, quella del testo, è di 30rem: ci
- *   sta su una riga la voce più lunga («Il digitale al servizio
- *   dell’immaginazione»): a riposo (Medium a 22px) con margine, accesa
- *   (Bold, ingrandita di `GROW`) esce di pochi pixel nel margine della
- *   pagina. Fra le colonne 4rem; la carta prende quello che resta della
- *   colonna del sito. Se cambiano le voci, va rimisurata.
- *
- * Senza JavaScript resta accesa la prima voce. Con movimento ridotto il blocco
- * resta (lo scroll lo fa chi legge), ma voci e immagini cambiano senza
- * animazioni.
- *
- * `form` è il form della wishlist, come nelle altre sezioni: arriva già
- * disegnato dalla pagina, perché è un Server Component (invio e consenso
- * passano dalla Server Action) e questo componente gira nel browser.
- *
- * `backdrop`, da tablet con lo schermo in orizzontale (`wide:`, vedi
- * `globals.css`): lo sfondo del blocco fermo, la parte alta del Void Monster
- * che poi continua sotto la sezione (vedi `app/page.tsx`), scurito dietro al
- * testo col blu notte #020817. Mentre il blocco è fermo il mostro sale in
- * parallasse (`DRIFT_ON`). Sul telefono e sugli schermi in verticale il
- * fondo è lo stesso blu e il mostro comincia dopo, sfumando da quel colore.
- */
+// «Esplora»: la sezione resta ferma mentre si scorre, la linea oro scende, la
+// voce corrente si accende e l'immagine cambia in dissolvenza. L'idea è la demo
+// GSAP "lateral pin indicator", ma senza GSAP: uno sticky dentro una sezione
+// alta 100svh più mezzo schermo per voce. Lo scroll muove la linea direttamente
+// sul DOM, React rirenderizza solo quando cambia la voce.
+//
+// Telefono: niente sticky, le carte una sotto l'altra col loro titolo.
+// Tablet: due colonne uguali, le voci possono andare a capo.
+// Desktop: colonna del testo di 30rem, misurata perché la voce più lunga stia su
+// una riga anche accesa. Se cambiano le voci, va rimisurata.
+//
+// form arriva già pronto dalla pagina (è un server component).
+// backdrop è il Void Monster dietro, solo sugli schermi orizzontali (wide:).
 export function ExploreSection({
   form,
   backdrop,
@@ -198,7 +133,7 @@ export function ExploreSection({
   const [active, setActive] = useState(0);
   const phone = usePhone();
   const count = ITEMS.length;
-  // Sul telefono la sezione non è ferma: niente avanzamento, prima voce.
+  // sul telefono non c'è avanzamento: sempre la prima voce
   const shown = phone ? 0 : active;
 
   useEffect(() => {
@@ -210,12 +145,9 @@ export function ExploreSection({
     const last = lastBaseline.current;
     if (phone || !el || !pinned || !bar || !line || !first || !last) return;
 
-    /**
-     * Fin dove arriva la linea, in frazioni della sua guida: all'inizio la
-     * linea di base della prima voce, alla fine quella dell'ultima. Le misura
-     * dal testo vero (un segno largo e alto zero in fondo a ciascuna voce
-     * poggia sulla linea di base), così valgono anche se una voce va a capo.
-     */
+    // Dove inizia e finisce la linea, in frazioni della guida: dalla linea di
+    // base della prima voce a quella dell'ultima. Misurate sul testo vero, così
+    // tornano anche quando una voce va a capo.
     const ends = () => {
       const box = line.getBoundingClientRect();
       if (box.height <= 0) return [1 / count, 1];
@@ -224,9 +156,7 @@ export function ExploreSection({
       return [at(first), at(last)];
     };
 
-    // Il parallasse dello sfondo, solo se chi legge non ha chiesto meno movimento
-    // (vedi `DRIFT_ON`): il tratto vale anche per il pezzo di mostro sotto la
-    // sezione, quindi sta sulla madre comune, #eco.
+    // il drift va su #eco perché vale anche per il pezzo di mostro sotto la sezione
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     const backdropLayer = monster.current;
     const eco = el.parentElement;
@@ -239,20 +169,17 @@ export function ExploreSection({
     let raf = 0;
     const update = () => {
       raf = 0;
-      // Lo spazio in cui il blocco resta fermo: la sezione meno lo schermo.
+      // quanto resta ferma: altezza della sezione meno lo schermo
       const distance = el.offsetHeight - pinned.offsetHeight;
-      // Dalla posizione nella pagina e non da getBoundingClientRect: quando
-      // la sezione dopo le scorre sopra, questa si rimpicciolisce (vedi
-      // `slide-stack.tsx`) e le voci non devono tornare indietro.
+      // scrollY e non getBoundingClientRect: quando la sezione dopo ci scorre
+      // sopra, questa si rimpicciolisce (slide-stack) e le voci tornerebbero indietro
       const scrolled = window.scrollY - pageTop(el);
       const progress =
         distance > 0 ? Math.min(1, Math.max(0, scrolled / distance)) : 0;
-      // La linea parte ferma sulla linea di base della prima voce e, mentre si
-      // scorre, scende fino a quella dell'ultima quando finisce la sezione.
+      // la linea va dalla prima all'ultima voce mentre si scorre
       const [start, end] = ends();
       bar.style.transform = `scaleY(${start + progress * (end - start)})`;
-      // Intanto il mostro dietro sale (vedi `DRIFT_ON`): a fine sezione è salito
-      // di tutto il tratto e combacia col pezzo che continua sotto.
+      // e intanto il mostro sale: a fine sezione combacia col pezzo sotto
       if (backdropLayer) {
         backdropLayer.style.transform = `translate3d(0, calc(var(--monster-drift, 0px) * ${-progress}), 0)`;
       }
@@ -270,7 +197,7 @@ export function ExploreSection({
       schedule();
     };
     still.addEventListener("change", onMotionChange);
-    // Il font arriva dopo il primo disegno e sposta un po' le linee di base.
+    // il font arriva dopo e sposta un po' le linee di base: si rimisura
     let live = true;
     document.fonts?.ready.then(() => live && schedule());
     return () => {
@@ -279,8 +206,7 @@ export function ExploreSection({
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       still.removeEventListener("change", onMotionChange);
-      // Se si passa al telefono, la linea torna sulla prima voce e il mostro
-      // al suo posto, senza parallasse.
+      // tornando al telefono si rimette tutto com'era
       bar.style.transform = `scaleY(${1 / count})`;
       if (backdropLayer) backdropLayer.style.transform = "";
       eco?.style.removeProperty("--monster-drift");
@@ -300,12 +226,9 @@ export function ExploreSection({
       }
     >
       {/*
-        * Da tablet il blocco è alto uno schermo e fermo; `pt-16` lo centra
-        * sotto la barra fissa in alto, il margine in fondo (fino a 96px) lo
-        * alza di altri 48px, così sotto resta più aria prima della frase sul
-        * mostro. Sugli schermi bassi il margine cala (pieno da 736px d'altezza,
-        * niente sotto i 640px), perché il titolo non finisca sotto la barra.
-        * Sul telefono è un blocco normale.
+        * Da tablet il blocco è fermo e alto uno schermo. pt-16 per la navbar; il
+        * margine sotto lo alza un po' per dare aria alla frase sul mostro, e cala
+        * sugli schermi bassi, sennò il titolo finisce sotto la navbar.
         */}
       <div
         ref={frame}
@@ -313,12 +236,7 @@ export function ExploreSection({
       >
         {backdrop && (
           <div aria-hidden="true" className="absolute inset-0 hidden overflow-hidden wide:block">
-            {/*
-              * Il mostro su un livello suo, che lo scroll fa salire
-              * (parallasse, vedi `DRIFT_ON`). È più alto dello schermo di
-              * tutto il tratto: salendo non lascia mai un vuoto in fondo. Il
-              * velo scuro sopra resta fermo.
-              */}
+            {/* più alto dello schermo di quanto sale, così sotto non resta vuoto */}
             <div
               ref={monster}
               className="absolute inset-x-0 top-0 h-[calc(100%+var(--monster-drift,0px))] will-change-transform"
@@ -326,19 +244,15 @@ export function ExploreSection({
               {backdrop}
             </div>
             {/*
-              * Scurisce il mostro dietro al testo, nel blu notte #020817:
-              * quasi pieno fin sotto il centro, dove sta il contenuto, poi si
-              * spegne. Al fondo del blocco è trasparente: lì il mostro continua
-              * nella sezione, e uno scalino di luce si vedrebbe.
+              * Velo blu notte per leggere il testo. In fondo è trasparente perché
+              * lì il mostro continua nella sezione e si vedrebbe lo scalino.
               */}
             <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(2_8_23/0.88)_0%,rgb(2_8_23/0.84)_65%,rgb(2_8_23/0.62)_85%,transparent_100%)]" />
           </div>
         )}
         {/*
-          * Telefono: titolo, carte, form, uno sotto l'altro, nella colonna
-          * stretta delle altre sezioni. Da tablet: prima la carta della voce
-          * accesa, a sinistra, su tutte le righe; poi titolo, lista e form a
-          * destra, centrati in verticale fra due righe elastiche.
+          * Telefono: titolo, carte e form uno sotto l'altro.
+          * Da tablet: immagine a sinistra, testo e form a destra centrati.
           */}
         <div
           className={`${WRAP} relative grid gap-y-6 max-md:max-w-[30.5rem] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-[1fr_auto_auto_auto_1fr] md:gap-x-10 md:gap-y-0 lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-x-16`}
@@ -350,12 +264,7 @@ export function ExploreSection({
             Il gioco di ruolo, reinventato per le nuove generazioni.
           </h2>
 
-          {/*
-            * Telefono: i box una sotto l'altro, larghi quanto la colonna, col
-            * titolo sotto (lì la lista non c'è, quindi non è una ripetizione).
-            * Qui sono il contenuto, non un doppione della lista: i lettori di
-            * schermo li leggono.
-            */}
+          {/* telefono: le carte col loro titolo (qui la lista non c'è) */}
           <ul className="grid gap-8 md:hidden">
             {ITEMS.map((item) => (
               <li key={item.title}>
@@ -370,12 +279,8 @@ export function ExploreSection({
           </ul>
 
           {/*
-            * Da tablet un box solo, con l'immagine della voce accesa, che
-            * cambia in dissolvenza; senza titolo (è la voce accesa della
-            * lista). Largo quanto la sua colonna, centrato in verticale
-            * accanto al testo; sugli schermi bassi si stringe perché non superi
-            * lo spazio fra la barra in alto e il margine in fondo, con almeno
-            * 16px d'aria sopra e sotto.
+            * Da tablet un box solo con l'immagine della voce accesa. Sugli schermi
+            * bassi si stringe per stare tra navbar e margine, con 16px d'aria.
             */}
           <div
             className={`${BOX} hidden md:col-start-1 md:row-span-full md:block md:w-[min(100%,calc((100svh_-_12rem)*var(--box-ratio)))] md:self-center`}
@@ -395,12 +300,8 @@ export function ExploreSection({
 
           <div className="relative ml-3 hidden md:col-start-2 md:row-start-3 md:mt-6 md:block">
             {/*
-              * La guida della linea va dalla prima all'ultima riga di testo
-              * (rientra quanto il padding delle voci); la linea si allunga
-              * dall'alto, dalla linea di base della prima voce a quella
-              * dell'ultima (vedi `ends`). Lo stile iniziale lo scrive React
-              * una volta sola (senza JavaScript resta a un quarto); poi è lo
-              * scroll a aggiornarlo, e React non lo tocca più perché non cambia.
+              * Guida e linea oro. Lo stile iniziale lo mette React (senza JS resta a
+              * un quarto), poi lo aggiorna lo scroll senza passare da React.
               */}
             <span
               ref={track}
@@ -418,9 +319,7 @@ export function ExploreSection({
                 <li
                   key={item.title}
                   aria-current={i === shown ? "step" : undefined}
-                  // La voce accesa diventa oro, passa da Medium a Bold (il
-                  // Cabinet Grotesk è variabile, quindi anche il peso si
-                  // anima) e si ingrandisce (`GROW`).
+                  // accesa: oro, bold (il font è variabile, si anima anche il peso) e più grande
                   className={`py-2 text-lg leading-[1.2] transition-[color,font-weight] duration-300 ease-out motion-reduce:transition-none lg:py-[0.7rem] lg:text-[1.375rem] ${
                     i === shown ? "font-bold text-gold" : "font-medium text-white"
                   }`}
@@ -432,7 +331,7 @@ export function ExploreSection({
                   >
                     {item.title}
                   </span>
-                  {/* Segno sulla linea di base, per la linea oro (prima e ultima voce). */}
+                  {/* segno largo zero sulla linea di base: serve a misurare la linea oro */}
                   {(i === 0 || i === count - 1) && (
                     <span
                       ref={i === 0 ? firstBaseline : lastBaseline}
@@ -445,7 +344,7 @@ export function ExploreSection({
             </ol>
           </div>
 
-          {/* Come il form dell'intestazione: largo quanto lui, allineato al testo da tablet. */}
+          {/* stessa larghezza del form in alto */}
           <div className="mx-auto mt-4 w-full max-w-md md:col-start-2 md:row-start-4 md:mx-0 md:mt-10 md:max-w-[22rem] lg:mt-14">
             {form}
           </div>

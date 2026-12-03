@@ -10,12 +10,9 @@ import uluAri from "@/assets/landing/ulu-ari.jpg";
 import umani from "@/assets/landing/umani.jpg";
 import styles from "./hero-slider.module.css";
 
-/**
- * I popoli di Rysonance, uno per illustrazione. Le sei tavole hanno la stessa
- * misura e la stessa composizione (teschio al centro, emblema in alto), per
- * questo si passa dall'una all'altra in dissolvenza e non scorrendo: il
- * teschio resta fermo e cambia popolo.
- */
+// Un popolo per tavola. Le sei hanno la stessa composizione (teschio al centro,
+// emblema in alto), per questo si cambiano in dissolvenza e non scorrendo: il
+// teschio sta fermo e cambia popolo.
 const SLIDES: { name: string; image: StaticImageData; alt: string }[] = [
   {
     name: "Ulu Ari",
@@ -51,40 +48,30 @@ const SLIDES: { name: string; image: StaticImageData; alt: string }[] = [
 
 const SWIPE_THRESHOLD = 40; // px
 
-/** Da qui in su lo slider ha i controlli e lo swipe (come `lg:`). */
+// da qui in su ci sono i controlli e lo swipe (come lg:)
 const DESKTOP = "(width >= 64rem)";
 
-// Vero solo dopo l'idratazione, senza un setState dentro un effetto.
+// true solo dopo l'idratazione, senza setState in un effetto
 const noop = () => () => {};
 const useHydrated = () =>
   useSyncExternalStore(noop, () => true, () => false);
 
-/**
- * Lo slider dei popoli nell'intestazione: dissolvenza fra le tavole, una
- * leggera zoomata su quella attiva, avanzamento automatico ogni 6s (vedi
- * `hero-slider.module.css`). Su desktop ha controlli e swipe; sul telefono e
- * sul tablet fa da sfondo all'intestazione e ci sono solo le tavole che
- * scorrono: i controlli restano nella pagina ma invisibili
- * (`visibility: hidden`, fuori dal tab e dai lettori di schermo), perché è la
- * barra di avanzamento a dare il tempo, e un elemento invisibile continua ad
- * animarsi (con `display: none` lo slider si fermerebbe).
- *
- * Dal server arriva solo la prima tavola, precaricata: è l'immagine più
- * grande della pagina e non deve aspettare le altre. Dopo l'idratazione si
- * monta anche la prossima, e così via una alla volta; senza JavaScript resta
- * la prima, ferma.
- *
- * Accessibilità (pattern carousel di WAI-ARIA): regione con nome, ogni tavola
- * è un gruppo «N di 6», quelle nascoste sono `aria-hidden`; le novità si
- * annunciano solo a slider fermo, per non interrompere chi legge a ogni
- * cambio. Su desktop il pulsante pausa c'è perché il movimento dura più di
- * 5s (WCAG 2.2.2); sul telefono e sul tablet, senza controlli per scelta di
- * design, lo slider si ferma solo col movimento ridotto.
- */
+// Lo slider dei popoli nell'hero: dissolvenza, una leggera zoomata e cambio
+// ogni 6s. Su desktop ha controlli e swipe. Su telefono e tablet fa da sfondo:
+// i controlli ci sono ma con visibility: hidden, perché è la loro barra a dare
+// il tempo e con display: none lo slider si fermerebbe.
+//
+// Dal server arriva solo la prima tavola, precaricata (è l'LCP). Le altre si
+// montano una alla volta dopo l'idratazione; senza JS resta la prima.
+//
+// Accessibilità: pattern carousel di WAI-ARIA, annunci solo a slider fermo per
+// non disturbare chi usa un lettore di schermo. Il tasto pausa serve per la
+// WCAG 2.2.2 (movimento oltre i 5s); su mobile, senza controlli, lo ferma solo
+// il movimento ridotto.
 export function HeroSlider() {
   const hydrated = useHydrated();
   const [index, setIndex] = useState(0);
-  // La tavola che si vede sotto mentre la nuova entra in dissolvenza.
+  // la tavola che resta sotto mentre la nuova entra
   const [previous, setPrevious] = useState<number | null>(null);
   const [userPaused, setUserPaused] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
@@ -101,8 +88,7 @@ export function HeroSlider() {
     setIndex(target);
   };
 
-  // Fuori dallo schermo la barra si ferma: lo slide cambierebbe senza che
-  // nessuno lo veda, e tornando su si ripartirebbe da metà giro.
+  // fuori schermo la barra si ferma, sennò si tornerebbe su a metà giro
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -121,10 +107,7 @@ export function HeroSlider() {
       aria-label="I popoli di Rysonance"
       className={`${styles.slider} ${userPaused || !onScreen ? styles.paused : ""} absolute inset-0 flex flex-col`}
     >
-      {/*
-        * Da desktop, `touch-pan-y`: lo scroll verticale resta al browser, gli
-        * spostamenti orizzontali arrivano a noi come swipe.
-        */}
+      {/* touch-pan-y: lo scroll verticale resta al browser, l'orizzontale è swipe */}
       <div
         aria-live={playing ? "off" : "polite"}
         className="relative min-h-0 flex-1 overflow-hidden lg:touch-pan-y"
@@ -144,12 +127,8 @@ export function HeroSlider() {
         {SLIDES.map((slide, i) => {
           const active = i === index;
           const under = i === previous;
-          /*
-           * Montate solo le tavole che servono: l'attiva, quella sotto
-           * durante la dissolvenza e la prossima, che così si scarica nei 6s
-           * in cui si guarda l'attiva. Montarle tutte insieme voleva dire
-           * scaricare sei illustrazioni all'apertura (quasi 1 MB su mobile).
-           */
+          // Montiamo solo l'attiva, quella sotto e la prossima, che si scarica
+          // mentre si guarda l'attiva. Tutte insieme erano quasi 1 MB su mobile.
           const upcoming = hydrated && i === (index + 1) % count;
           if (!active && !under && !upcoming) return null;
           return (
@@ -159,12 +138,8 @@ export function HeroSlider() {
               aria-roledescription="slide"
               aria-label={`${i + 1} di ${count}: ${slide.name}`}
               aria-hidden={!active}
-              /*
-               * La nuova tavola entra sopra (z-20) dissolvendo da 0 a 1,
-               * mentre la precedente resta piena sotto (z-10): niente
-               * mezzo tono in cui le due sono trasparenti e si vede il
-               * fondo. Le altre spariscono subito.
-               */
+              // la nuova entra sopra mentre la vecchia resta piena sotto: così
+              // non c'è un momento in cui si vede il fondo tra le due
               className={`absolute inset-0 ${
                 active
                   ? "z-20 opacity-100 transition-opacity duration-1000 ease-out motion-reduce:transition-none"
@@ -179,14 +154,11 @@ export function HeroSlider() {
                 fill
                 preload={i === 0}
                 draggable={false}
-                // iubenda aggiunge `data-cmp-info` alle <img> prima dell'idratazione.
+                // iubenda mette data-cmp-info sulle img prima dell'idratazione
                 suppressHydrationWarning
                 sizes="(min-width: 1024px) 42vw, 130vw"
-                /*
-                 * Zoomata lenta all'indietro mentre la tavola è attiva. Quella
-                 * sotto resta com'è finché la nuova non l'ha coperta; poi,
-                 * nascosta, torna di colpo a 1.06 per il giro successivo.
-                 */
+                // zoomata lenta all'indietro; nascosta, torna a 1.06 di colpo
+                // per il giro dopo
                 className={`object-cover transition-transform ease-out select-none motion-reduce:scale-100 motion-reduce:transition-none ${
                   active || under
                     ? "scale-100 duration-[7000ms]"
@@ -198,17 +170,17 @@ export function HeroSlider() {
         })}
       </div>
 
-      {/* Desktop: un velo scuro in basso, perché i controlli si leggano sulla tavola. */}
+      {/* velo scuro in basso, per leggere i controlli sulla tavola */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 z-30 hidden h-48 bg-gradient-to-t from-black/60 to-transparent lg:block"
       />
 
-      {/* Controlli: sopra la tavola su desktop, invisibili sotto (vedi sopra). */}
+      {/* controlli: visibili solo da desktop */}
       <div className="invisible absolute inset-x-0 bottom-10 z-40 flex flex-col items-center gap-2 lg:visible">
         <p
           aria-hidden="true"
-          className="text-xs font-bold tracking-[0.25em] text-white uppercase"
+          className="font-display text-[1.75rem] leading-none font-light tracking-[-0.02em] text-white uppercase"
         >
           {SLIDES[index].name}
         </p>
@@ -225,7 +197,7 @@ export function HeroSlider() {
               <span className="relative h-[3px] w-full overflow-hidden rounded-full bg-white/30 transition-colors group-hover/dot:bg-white/50">
                 {i === index && (
                   <span
-                    // La chiave fa ripartire l'animazione a ogni cambio.
+                    // la key fa ripartire l'animazione a ogni cambio
                     key={index}
                     className={`${styles.fill} absolute inset-0 rounded-full bg-white`}
                     onAnimationEnd={() => go(index + 1)}

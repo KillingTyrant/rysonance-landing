@@ -1,8 +1,4 @@
-/*
- * Il tremolio dell'icona di Discord prima di «In arrivo» (vedi
- * `social-icons.tsx`): oscilla sempre meno e torna ferma. Con il movimento
- * ridotto non c'è.
- */
+/* il tremolio di Discord prima di «In arrivo»: oscilla sempre meno e si ferma */
 .shake {
   animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
   transform-origin: 50% 60%;

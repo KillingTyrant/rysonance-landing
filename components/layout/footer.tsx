@@ -2,13 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { COOKIE_POLICY_URL, PRIVACY_POLICY_URL } from "./iubenda";
 
-/**
- * Il footer di tutte le pagine, sul carbone della landing: marchio, wishlist e
- * la privacy e cookie policy iubenda di questo sito.
- *
- * Le classi `iubenda-*` sui due link sono quelle dell'embed: lo script
- * iubenda (in layout.tsx) le intercetta e apre la policy in sovrimpressione.
- */
+// Footer. Le classi iubenda-* fanno aprire le policy in sovrimpressione.
 export function Footer() {
   return (
     <footer className="border-t border-white/10 bg-coal font-sans text-white/60">
@@ -24,8 +18,7 @@ export function Footer() {
           >
             Wishlist
           </Link>
-          {/* suppressHydrationWarning: il widget iubenda in <head> modifica questi link
-              (es. data-cmp-ab) prima dell'idratazione. */}
+          {/* iubenda modifica questi link prima dell'idratazione */}
           <a
             href={PRIVACY_POLICY_URL}
             className="iubenda-white iubenda-noiframe iubenda-embed hover:underline"

@@ -5,30 +5,17 @@ import { Logo } from "@/components/logo";
 import { isValidEmail, normalizeEmail } from "../email";
 import { first } from "../params";
 
-/**
- * Pagina di atterraggio dopo la disiscrizione: qui ci arriva chi ha appena
- * cliccato il link di cancellazione, mandato dal redirect di chi gestisce
- * davvero la rimozione — Mailchimp, con la «Unsubscribe success page»
- * dell'audience (Audience → Signup forms → Form builder) impostata su
- * `/wishlist/unsubscribed`. La pagina non cancella niente — è solo la
- * conferma — quindi va raggiunta *dopo* che la rimozione è andata a buon fine.
- *
- * L'indirizzo, se c'è, si passa in `?email=`: serve solo a far vedere quale
- * casella è stata tolta, quando ne hai più di una.
- */
+// Dove arriva chi si disiscrive: su Mailchimp la "Unsubscribe success page"
+// dell'audience punta qui. La pagina non cancella niente, è solo la conferma.
+// ?email= serve a far vedere quale indirizzo è stato tolto.
 export const metadata: Metadata = {
   title: "Iscrizione cancellata — Rysonance",
   description: "L'indirizzo è stato tolto dalla wishlist di Rysonance.",
-  // Una pagina di conferma non ha niente da offrire a chi arriva da una
-  // ricerca, e finirebbe indicizzata con l'indirizzo nella query.
+  // pagina di servizio, e avrebbe l'email nella query
   robots: { index: false, follow: false },
 };
 
-/**
- * La frase di conferma. Pagina e frase senza indirizzo sono pronte prima della
- * visita; l'indirizzo, che sta nella query, arriva subito dopo nella stessa
- * risposta (Cache Components, vedi `next.config.ts`).
- */
+// La pagina è statica, l'indirizzo dalla query arriva in streaming.
 function Removed({ email }: { email: string }) {
   return email ? (
     <>
@@ -49,9 +36,7 @@ async function RemovedFromQuery({
   searchParams: PageProps<"/wishlist/unsubscribed">["searchParams"];
 }) {
   const params = await searchParams;
-  // Stessa cautela della conferma di iscrizione: l'indirizzo arriva dall'URL,
-  // quindi si ri-valida prima di stamparlo. Se non è plausibile si mostra la
-  // conferma senza indirizzo, che regge lo stesso.
+  // arriva dall'URL: lo rivalido, e se non torna mostro la frase senza email
   const email = normalizeEmail(first(params.email));
   return <Removed email={isValidEmail(email) ? email : ""} />;
 }

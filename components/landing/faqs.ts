@@ -1,20 +1,11 @@
-/**
- * Le domande frequenti, scritte sulle ricerche di chi vuole iniziare a giocare
- * di ruolo da tavolo («come iniziare a giocare di ruolo», «come iniziare a
- * giocare a D&D»…). Testi dati dal team.
- *
- * Un elenco solo per tre posti: la sezione visibile (`faq-section.tsx`), i
- * dati strutturati della pagina (FAQPage, in `app/page.tsx`) e `llms.txt`.
- * Così testo visibile e dati non si separano (Google chiede che coincidano).
- * Una riga vuota (`\n\n`) nella risposta la divide in paragrafi.
- * Sta in un file a sé perché la sezione gira nel browser, e i valori di un
- * file `"use client"` non si leggono dal server.
- */
+// FAQ, testi del team. Un solo elenco per la sezione, il JSON-LD e llms.txt,
+// così restano uguali (Google vuole che coincidano). \n\n = nuovo paragrafo.
+// File a parte perché la sezione è client e il server non legge da lì.
 export const FAQS = [
   {
     question: "Come iniziare a giocare di ruolo da tavolo?",
     answer:
-      "Iniziare a giocare di ruolo da tavolo con Rysonance è facilissimo. Basta avere un account, creare il proprio eroe e scegliere chi sarà il narratore della plotline scelta tra quelle gratuite o quelle a pagamento. A differenza degli altri giochi di ruolo non bisogna studiare per ore manuali e regole: l’app nativa al sistema di gioco ti accompagnerà e guiderà in ogni momento dell’avventura.",
+      "Iniziare a giocare di ruolo da tavolo con Rysonance è facilissimo. Basta avere un account, creare il proprio eroe e scegliere chi sarà il narratore della storia scelta tra quelle gratuite o quelle a pagamento. A differenza degli altri giochi di ruolo non bisogna studiare per ore manuali e regole: l’app nativa al sistema di gioco ti accompagnerà e guiderà in ogni momento dell’avventura.",
   },
   {
     question: "Serve esperienza per giocare a Rysonance?",

@@ -1,14 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "./site";
 
-/**
- * `sitemap.xml`: la landing. `/wishlist` non c'è di proposito: è lo stesso
- * form della landing, e in Google farebbe concorrenza alla home.
- *
- * `use cache`: con i Cache Components una data letta durante la preparazione
- * renderebbe la sitemap da calcolare a ogni richiesta; così si prepara una
- * volta e `lastModified` è il momento della build, come prima.
- */
+// Solo la home: /wishlist è lo stesso form e le farebbe concorrenza su Google.
+// "use cache" sennò new Date() rende la sitemap dinamica con i Cache Components.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   return [

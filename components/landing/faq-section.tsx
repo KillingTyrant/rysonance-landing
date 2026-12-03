@@ -4,12 +4,9 @@ import { Fragment, useId, useState } from "react";
 import { FAQS } from "./faqs";
 import { NARROW, WRAP } from "./wrap";
 
-/**
- * I paragrafi di una risposta (separati da una riga vuota in `faqs.ts`), ognuno
- * con le sue parole e la posizione della prima nella risposta intera: le
- * parole compaiono una dopo l'altra anche passando da un paragrafo al
- * successivo.
- */
+// Divide la risposta in paragrafi (riga vuota in faqs.ts) e tiene il numero
+// della prima parola di ognuno, così le parole entrano in fila anche passando
+// da un paragrafo all'altro.
 function paragraphsOf(answer: string) {
   let start = 0;
   return answer.split(/\n\s*\n/).map((text) => {
@@ -20,39 +17,26 @@ function paragraphsOf(answer: string) {
   });
 }
 
-/** I paragrafi di ogni risposta (le risposte non cambiano: si dividono una volta sola), con quante parole ha in tutto. */
+// le risposte non cambiano: le dividiamo una volta sola
 const FAQ_PARAGRAPHS = FAQS.map((faq) => {
   const list = paragraphsOf(faq.answer);
   const last = list[list.length - 1];
   return { list, total: last.start + last.words.length };
 });
 
-/**
- * Il ritardo della parola `k` su `n`: la prima parte appena il riquadro ha
- * iniziato ad aprirsi, poi una ogni 30ms, ma tutte entro 700ms anche nelle
- * risposte lunghe.
- */
+// ritardo della parola k su n: una ogni 30ms, ma tutte entro 700ms anche
+// nelle risposte lunghe
 const delayOf = (k: number, n: number) => 120 + k * Math.min(30, 700 / n);
 
-/**
- * Le domande frequenti, sul modello delle FAQ di Motion UI ma senza librerie:
- * le domande in un unico riquadro, una sola aperta alla volta. Titolo e
- * riquadro stanno nella stessa colonna dell'iscrizione che segue (`WRAP`,
- * `NARROW`), allineati a lei. Aprendo, il riquadro cresce morbido (si anima la riga della griglia
- * da 0fr a 1fr, così l'altezza segue il testo senza misurarlo), il «+» diventa
- * «−» (la barra verticale ruota e si posa su quella orizzontale) e la risposta
- * entra parola per parola, come la frase sul Void Monster («Il mondo ha bisogno…»,
- * `awakening-title`): ogni parola sale di 0,3em mentre compare. Il riquadro
- * ha lo stesso fondo del footer (`bg-coal`), staccato solo dal bordo.
- *
- * Il testo di tutte le risposte è nella pagina anche chiuso, quindi lo leggono
- * motori di ricerca e IA; chiuso è `inert`, fuori dal tab e dai lettori di
- * schermo. Pattern accordion di WAI-ARIA: bottone con `aria-expanded` dentro
- * un titolo, risposta come regione collegata. Con il movimento ridotto si
- * apre e si chiude senza animazioni.
- */
+// Le FAQ, ispirate a quelle di Motion UI ma senza librerie: un riquadro solo,
+// una domanda aperta alla volta. L'apertura anima la riga della griglia da 0fr
+// a 1fr, così l'altezza segue il testo senza misurarlo; il + diventa − e la
+// risposta entra parola per parola, come la frase sul Void Monster.
+//
+// Le risposte stanno nella pagina anche chiuse, così le leggono Google e le IA;
+// da chiuse sono inert. Pattern accordion di WAI-ARIA.
 export function FaqSection() {
-  // Tutte chiuse all'arrivo: si apre quella che si sceglie.
+  // all'arrivo sono tutte chiuse
   const [open, setOpen] = useState<number | null>(null);
   const id = useId();
 
@@ -107,7 +91,7 @@ export function FaqSection() {
                       <p key={p}>
                         {words.map((word, k) => (
                           <Fragment key={k}>
-                            {/* Gli spazi fuori dalle parole: lì la riga può andare a capo. */}
+                            {/* spazi fuori dalle parole, sennò la riga non va a capo */}
                             {k > 0 && " "}
                             <span
                               style={{

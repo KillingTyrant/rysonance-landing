@@ -1,3 +1,4 @@
+import { Fragment, type CSSProperties } from "react";
 import { joinWishlist } from "@/app/wishlist/actions";
 import { ATTRIBUTION_FIELDS, type Attribution } from "@/app/wishlist/attribution";
 import {
@@ -8,16 +9,23 @@ import {
   type FormOrigin,
 } from "@/app/wishlist/form";
 import type { Outcome } from "@/app/wishlist/outcome";
+import { KeepInView } from "./keep-in-view";
+import { SignupConversion } from "./analytics/signup-conversion";
 import { PRIVACY_POLICY_URL } from "./layout/iubenda";
 import ticket from "./ticket.module.css";
 import styles from "./wishlist-form.module.css";
 
-/**
- * - `dark`: su bordeaux, inchiostro o carbone — campo traslucido, bottone oro
- *   col testo bordeaux;
- * - `light`: sul fondo chiaro — campo bianco, bottone inchiostro.
- */
+// dark: su fondi scuri (campo traslucido, bottone oro). light: su fondo chiaro.
 type Tone = "dark" | "light";
+
+// L'email d'esempio cambia da form a form: un guerriero, un mago, un viandante.
+// La pagina /wishlist ha un form solo, prende quella del guerriero.
+const EXAMPLE_EMAIL: Record<FormOrigin, string> = {
+  hero: "guerrierofortissimo@mail.com",
+  esplora: "magosupersaggio@mail.com",
+  immagina: "viandanteiperlibero@mail.com",
+  wishlist: "guerrierofortissimo@mail.com",
+};
 
 const TONES = {
   dark: {
@@ -29,7 +37,6 @@ const TONES = {
     link: "hover:text-white",
     error: "text-gold",
     confirm: "border-white/25 bg-white/10 text-white",
-    confirmIcon: "text-gold",
     confirmMuted: "text-white/75",
   },
   light: {
@@ -41,28 +48,26 @@ const TONES = {
     link: "hover:text-ink",
     error: "text-red-700",
     confirm: "border-ink/15 bg-white text-ink",
-    confirmIcon: "text-ink",
     confirmMuted: "text-ink/70",
   },
 } as const;
 
-/**
- * Il form della wishlist, uguale in ogni sezione della landing e su
- * `/wishlist`. Resta un Server Component: invio, errori e conferma passano
- * dalla Server Action e dalla query su cui redirige (vedi `actions.ts`), e
- * tutto funziona anche senza JavaScript.
- */
+// Il form della wishlist, uguale ovunque. Server component: invio ed esito
+// passano dall'action e dal redirect, quindi va anche senza JS.
+// justJoined: l'iscrizione è appena avvenuta davvero (vedi flash.ts).
 export function WishlistForm({
   origin,
   tone,
   outcome,
   attribution,
+  justJoined = false,
   className = "",
 }: {
   origin: FormOrigin;
   tone: Tone;
   outcome: Outcome;
   attribution: Attribution;
+  justJoined?: boolean;
   className?: string;
 }) {
   const t = TONES[tone];
@@ -72,14 +77,16 @@ export function WishlistForm({
     return (
       <Confirmation
         id={anchor}
-        email={outcome.joined}
         tone={tone}
+        sent={outcome.origin === origin}
+        // la conversione la conta solo il form inviato, non tutti e tre
+        countConversion={justJoined && outcome.origin === origin}
         className={className}
       />
     );
   }
 
-  // L'errore e l'indirizzo da ripopolare riguardano solo il form inviato.
+  // errore ed email da ripopolare valgono solo per il form inviato
   const mine = outcome.origin === origin;
   const error = mine ? outcome.error : "";
   const errorId = `${anchor}-error`;
@@ -92,11 +99,7 @@ export function WishlistForm({
     >
       <input type="hidden" name={ORIGIN_FIELD} value={origin} />
 
-      {/*
-        * Da dove arriva chi si iscrive. Sta qui e non negli header perché il
-        * POST dell'action parte da questa pagina: letto di là, `referer`
-        * direbbe sempre l'URL del form.
-        */}
+      {/* attribuzione: nell'action il referer sarebbe sempre questa pagina */}
       {ATTRIBUTION_FIELDS.map((field) => (
         <input
           key={field}
@@ -115,7 +118,7 @@ export function WishlistForm({
         type="email"
         required
         autoComplete="email"
-        placeholder="bestplayer@mail.com"
+        placeholder={EXAMPLE_EMAIL[origin]}
         defaultValue={mine ? outcome.email : ""}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
@@ -139,11 +142,7 @@ export function WishlistForm({
         </p>
       )}
 
-      {/*
-        * Il consenso è una casella da spuntare, non implicito nell'invio: per
-        * l'invio di aggiornamenti serve un'azione esplicita (GDPR art. 7).
-        * L'informativa sta qui, nel punto in cui si lascia l'indirizzo.
-        */}
+      {/* consenso esplicito con la casella (GDPR art. 7) */}
       <div className={`mt-5 flex items-start gap-3 text-xs leading-snug lg:mt-6 ${t.consent}`}>
         <input
           id={`${anchor}-consent`}
@@ -158,18 +157,10 @@ export function WishlistForm({
             mondo di gioco e i suoi sviluppi.
           </label>{" "}
           {/*
-            * La policy iubenda, la stessa del footer. Le classi `iubenda-*`
-            * fanno aprire allo script iubenda (in layout.tsx) la policy in
-            * sovrimpressione, così il form resta com'è; `nostyle` lascia il
-            * link com'è disegnato qui. Senza script si apre in una scheda
-            * nuova, per non perdere l'indirizzo già scritto.
-            *
-            * Il link sta in uno <span> scritto come HTML già pronto, che React
-            * non ricontrolla quando si attiva: lo script di iubenda gli
-            * aggiunge accanto un suo <script> (`iubenda_i_badge.js`) e marca
-            * il link. Il form arriva in streaming (`live-wishlist-form.tsx`) e
-            * React lo attiva quando iubenda l'ha già toccato: con un <a>
-            * normale troverebbe un elemento in più e rifarebbe il form da capo.
+            * Link alla policy di iubenda, che la apre in sovrimpressione.
+            * È HTML grezzo perché iubenda ci aggiunge uno script accanto: con
+            * un <a> normale React troverebbe un nodo in più e rifarebbe tutto
+            * il form (succede perché il form arriva in streaming).
             */}
           <span
             suppressHydrationWarning
@@ -181,16 +172,11 @@ export function WishlistForm({
       </div>
 
       {/*
-        * Campo esca: `type="text"` e non `hidden`, perché un bot che riempie
-        * ogni input deve poterlo vedere. Sparisce con `sr-only` +
-        * `aria-hidden`, resta fuori dalla tabulazione con `tabIndex={-1}`.
-        * `autoComplete="off"` tiene alla larga l'autofill, che compilandolo
-        * scarterebbe una persona vera.
+        * Campo esca per i bot: text e non hidden, sennò non lo compilano.
+        * Niente etichetta: Google leggeva anche il testo nascosto e Ads ne
+        * aveva fatto il titolo di un annuncio.
         */}
       <div aria-hidden="true" className="sr-only">
-        <label htmlFor={`${anchor}-${HONEYPOT_FIELD}`}>
-          Non compilare questo campo
-        </label>
         <input
           id={`${anchor}-${HONEYPOT_FIELD}`}
           name={HONEYPOT_FIELD}
@@ -204,15 +190,23 @@ export function WishlistForm({
   );
 }
 
+const THANKS = "Grazie per aver effettuato l’iscrizione";
+
+// Il form si trasforma nel ringraziamento: il riquadro si apre dal centro,
+// arriva il sigillo oro con due onde (l'eco), poi il testo parola per parola.
+// Alto quanto il form, così la pagina sotto non salta. Animazioni in
+// wishlist-form.module.css, ferme col movimento ridotto.
 function Confirmation({
   id,
-  email,
   tone,
+  sent,
+  countConversion,
   className,
 }: {
   id: string;
-  email: string;
   tone: Tone;
+  sent: boolean;
+  countConversion: boolean;
   className: string;
 }) {
   const t = TONES[tone];
@@ -221,27 +215,41 @@ function Confirmation({
     <div
       id={id}
       role="status"
-      className={`flex w-full scroll-mt-24 items-start gap-3 rounded-[0.625rem] border p-4 text-left ${t.confirm} ${className}`}
+      className={`${styles.thanks} flex min-h-[10rem] w-full scroll-mt-24 flex-col items-center justify-center overflow-hidden rounded-[1.25rem] border px-6 py-7 text-center lg:min-h-[10.5rem] ${t.confirm} ${className}`}
     >
-      <svg
-        viewBox="0 0 20 20"
-        fill="currentColor"
+      <span
         aria-hidden="true"
-        className={`mt-0.5 size-5 shrink-0 ${t.confirmIcon}`}
+        className={`${styles.seal} relative grid size-12 shrink-0 place-items-center rounded-full bg-gold text-burgundy`}
       >
-        <path
-          fillRule="evenodd"
-          d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z"
-          clipRule="evenodd"
-        />
-      </svg>
-      <div>
-        <p className="font-extrabold">Sei nella wishlist</p>
-        <p className={`mt-1 text-sm ${t.confirmMuted}`}>
-          Ti scriveremo a <span className="font-semibold">{email}</span> non
-          appena ci sarà qualcosa da condividere.
-        </p>
-      </div>
+        <span className={styles.ring} />
+        <span className={`${styles.ring} ${styles.ringLate}`} />
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="relative size-6"
+        >
+          <path className={styles.check} pathLength={1} d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      </span>
+      <p className="mt-4 text-lg leading-tight font-extrabold text-balance lg:text-xl">
+        {THANKS.split(" ").map((word, i) => (
+          <Fragment key={i}>
+            {i > 0 && " "}
+            <span className={styles.word} style={{ "--w": i } as CSSProperties}>
+              {word}
+            </span>
+          </Fragment>
+        ))}
+      </p>
+      <p className={`${styles.after} mt-2 text-sm leading-snug text-balance ${t.confirmMuted}`}>
+        Prepara l’equipaggiamento. Presto inizierà una nuova avventura.
+      </p>
+      {sent && <KeepInView />}
+      {countConversion && <SignupConversion />}
     </div>
   );
 }

@@ -1,15 +1,12 @@
 /*
- * Il bottone piccolo e tutto tondo (vedi `round-link.tsx`): una pillola
- * d'inchiostro col testo bianco, niente tacche. Come i bottoni a biglietto
- * (`ticket.module.css`) ha i due pallini, nel colore del testo: da fermi sono
- * fuori dalla pillola e non si vedono; al passaggio del mouse, al fuoco da
- * tastiera e al clic entrano scorrendo da fuori verso l'interno.
+ * La pillola piccola senza tacche. Come il biglietto ha i due pallini, che da
+ * fermi stanno fuori ed entrano a hover, focus e clic.
  */
 .pill {
   --dot: 0.375rem;
-  /* Dove si fermano i pallini, dal bordo della pillola. */
+  /* dove si fermano i pallini, dal bordo */
   --dot-in: 0.875rem;
-  /* Da fermi: appena fuori dal bordo. */
+  /* da fermi, appena fuori */
   --dot-at: calc(var(--dot) * -1.5);
   position: relative;
   isolation: isolate;
@@ -17,7 +14,7 @@
   align-items: center;
   justify-content: center;
   height: 2.25rem;
-  /* Ai lati c'è posto per i pallini. */
+  /* spazio ai lati per i pallini */
   padding: 0 2rem;
   overflow: hidden;
   border-radius: 999px;
@@ -51,7 +48,7 @@
   right: var(--dot-at);
 }
 
-/* Il passaggio del mouse solo dove esiste davvero (non sui touch). */
+/* hover solo dove c'è un mouse */
 @media (hover: hover) {
   .pill:hover {
     --dot-at: var(--dot-in);

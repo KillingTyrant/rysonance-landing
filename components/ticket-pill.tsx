@@ -1,26 +1,20 @@
 import type { ComponentProps } from "react";
 import styles from "./ticket-pill.module.css";
 
-/**
- * Quanto escono i pallini oltre la forma, per lato, nelle unità del disegno
- * (alto 40): in `Group 248.svg` il bottone è largo 197 e la tavola 208.
- */
+// quanto escono i pallini per lato, in unità del disegno (alto 40)
 const PAD = 5.65;
 
-/** Le misure di Figma: «Medium» 40px e «Small» 32px. */
+// Medium 40px e Small 32px, da Figma
 const HEIGHTS = { m: 40, s: 32 } as const;
 type Size = keyof typeof HEIGHTS;
 
-/** Quanto sporgono i pallini a sinistra del bordo del bottone, in px. */
+// sporgenza dei pallini in px
 export function pillOverhang(size: Size) {
   return (PAD * HEIGHTS[size]) / 40;
 }
 
-/**
- * La forma del bottone (`Subtract.svg`, alta 40) larga `w`: le due estremità
- * tonde con la tacca restano quelle del disegno, si allunga solo il tratto
- * dritto in mezzo. Scalarla tutta deformerebbe le tacche.
- */
+// Forma del bottone larga w: si allunga solo il tratto dritto in mezzo,
+// così le tacche non si deformano.
 function shape(w: number) {
   const x = (n: number) => +(w - n).toFixed(3);
   return (
@@ -33,14 +27,8 @@ function shape(w: number) {
   );
 }
 
-/**
- * Il bottone a biglietto tondo del design system per la UI scura, come link
- * (bianco, pallini bianchi al passaggio, oro al clic: vedi
- * `ticket-pill.module.css`). `width` è la larghezza della forma nelle unità
- * del disegno (alto 40); con `size="s"` tutto scala a 32px. Il link è più
- * largo della forma di `pillOverhang` per lato: lo spazio in cui escono i
- * pallini.
- */
+// Bottone a biglietto (UI scura) usato come link. width è in unità del disegno;
+// il link è più largo della forma per lasciare spazio ai pallini.
 export function TicketPill({
   width = 156,
   size = "m",
@@ -62,7 +50,7 @@ export function TicketPill({
         viewBox={`${-PAD} 0 ${width + 2 * PAD} 40`}
         className={styles.shape}
       >
-        {/* Come in `Group 248.svg`: al centro delle tacche, raggio 5. */}
+        {/* al centro delle tacche, raggio 5 */}
         <circle className={`${styles.dot} ${styles.left}`} cx={-0.646} cy={20} r={5} />
         <circle className={`${styles.dot} ${styles.right}`} cx={width + 0.646} cy={20} r={5} />
         <path d={d} className={styles.body} />

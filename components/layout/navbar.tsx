@@ -8,18 +8,17 @@ import { pillOverhang, TicketPill } from "@/components/ticket-pill";
 import { formAnchor } from "@/app/wishlist/form";
 import { SocialIcons } from "./social-icons";
 
-/** Da quanti px di scroll le lettere si ritirano e resta il simbolo. */
+// dopo quanti px di scroll il logo si riduce al simbolo
 const COLLAPSE_AT = 120;
 
-/** Il form a cui porta «Iscriviti»: quello in fondo alla pagina. */
+// "Iscriviti" porta al form in fondo
 const BOTTOM_FORM = formAnchor("immagina");
 
 const subscribe = (onChange: () => void) => {
   window.addEventListener("scroll", onChange, { passive: true });
   return () => window.removeEventListener("scroll", onChange);
 };
-// Un booleano: React ridisegna solo quando si passa la soglia, non a ogni
-// evento di scroll. Sul server, e prima dell'idratazione, il logo è intero.
+// booleano: React ridisegna solo quando si passa la soglia
 const useCollapsed = () =>
   useSyncExternalStore(
     subscribe,
@@ -27,10 +26,7 @@ const useCollapsed = () =>
     () => false,
   );
 
-/**
- * Fino al form scorrendo, non con un salto (se il movimento non è ridotto).
- * Senza JavaScript resta il link all'ancora, che ci arriva lo stesso.
- */
+// scroll morbido fino al form (salto secco col movimento ridotto)
 function scrollToForm(event: MouseEvent<HTMLAnchorElement>) {
   const target = document.getElementById(BOTTOM_FORM);
   if (!target) return;
@@ -39,22 +35,10 @@ function scrollToForm(event: MouseEvent<HTMLAnchorElement>) {
   target.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
 }
 
-/**
- * La barra in alto della landing, fissa e alta 64px, col logo a sinistra a
- * ogni larghezza (allineato alla colonna delle sezioni).
- *
- * Come su typeform.com: scorrendo, le lettere scivolano a sinistra dentro un
- * riquadro che le taglia e spariscono dietro il simbolo, che resta; tornando
- * in cima rientrano. Al loro posto, appena spariscono, sale dal fondo della
- * barra, in alto a destra, il bottone «Iscriviti» (ease-in), che porta al
- * form in fondo alla pagina, e appena è arrivato, al centro, le icone di
- * Instagram, TikTok e Discord; tornando in cima scendono prima loro, poi
- * rientrano le lettere.
- *
- * In cima la barra è trasparente e il logo sta sul bordeaux dell'intestazione
- * come prima; quando le lettere si ritirano prende un fondo scuro, perché
- * sotto passano anche le sezioni chiare, dove il simbolo bianco sparirebbe.
- */
+// Navbar fissa. Scrollando le lettere del logo scivolano dietro il simbolo
+// (come su typeform.com), sale il bottone Iscriviti e poi le icone social.
+// In cima è trasparente, poi prende un fondo scuro perché sotto passano
+// anche sezioni chiare.
 export function Navbar() {
   const collapsed = useCollapsed();
 
@@ -84,19 +68,13 @@ export function Navbar() {
           </span>
         </Link>
 
-        {/*
-          * Al centro, le icone social (vedi `social-icons.tsx`): arrivano appena
-          * il bottone ha finito di salire. Sul telefono non stanno al centro esatto ma a metà
-          * fra il simbolo e il bottone, dove c'è posto.
-          */}
+        {/* icone social; su mobile stanno tra il simbolo e il bottone, al centro non ci stanno */}
         <SocialIcons shown={collapsed} />
 
         {/*
-          * In alto a destra, in un riquadro alto quanto la barra che lo taglia
-          * in fondo: il bottone ci sale da sotto. Il margine negativo è lo
-          * spazio dei pallini oltre la forma, così il bordo del bottone cade
-          * sul margine destro della colonna. Nascosto è `inert`, fuori dal tab
-          * e dai lettori di schermo.
+          * Il bottone sale dal fondo della barra (overflow-hidden). Il margine
+          * negativo compensa i pallini, così il bordo cade sul margine della
+          * colonna. inert quando è nascosto.
           */}
         <div
           inert={!collapsed}

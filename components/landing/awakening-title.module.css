@@ -1,24 +1,17 @@
 /*
- * Le righe sono decise (`BREAKS` in `awakening-title.tsx`), e il testo è
- * grande quanto basta perché la riga più lunga riempia la larghezza
- * disponibile: la sezione meno 20px per lato, 80rem al massimo (un po' più
- * larga della colonna, sta sopra l'illustrazione), col 5% d'aria.
- * --fit è la larghezza della riga più lunga in em, misurata con
- * `measureText()` su canvas (Sprat Condensed Light, tracking −0.03em):
- * - da tablet, due righe: «IL MONDO HA BISOGNO», 9,94em;
- * - sul telefono (sotto i 48rem, come `breakpoints.ts`), tre righe:
- *   «TUO RISVEGLIO», 6,75em.
- * Se cambiano frase, righe, font o tracking, --fit va rifatto, altrimenti la
- * riga sborda o resta corta.
+ * Il testo è grande quanto serve perché la riga più lunga riempia la larghezza
+ * (sezione meno 20px per lato, al massimo i 60rem della colonna, col 5% d'aria). --fit è la larghezza
+ * di quella riga in em, misurata con measureText() in Sprat Condensed Light:
+ * 9,94 per «IL MONDO HA BISOGNO» da tablet, 6,75 per «TUO RISVEGLIO» sul
+ * telefono. Se cambiano frase, righe, font o tracking va rimisurato.
  *
- * Bianco pieno, con un'ombra morbida nel blu notte di «Esplora» (#020817) che
- * stacca le lettere sottili dagli occhi chiari e dalle pennellate del mostro.
- * In `overlay` (provato) sulle zone scure la frase quasi spariva.
+ * L'ombra blu notte stacca le lettere sottili dalle parti chiare del mostro
+ * (in overlay, provato, sulle zone scure la frase spariva).
  */
 .title {
   --fit: 9.94;
   white-space: nowrap;
-  font-size: calc(min(100cqw - 2.5rem, 80rem) * 0.95 / var(--fit));
+  font-size: calc(min(100cqw - 2.5rem, 60rem) * 0.95 / var(--fit));
   text-shadow:
     0 0.02em 0.08em rgb(2 8 23 / 0.9),
     0 0.04em 0.45em rgb(2 8 23 / 0.75);
@@ -47,15 +40,10 @@
 }
 
 /*
- * La dissolvenza segue lo scroll, senza JavaScript: ogni parola è legata alla
- * posizione della frase nella finestra (`view-timeline`). Compare quando la
- * frase sale dal fondo dello schermo ed è intera quando arriva a metà; ogni
- * parola parte un po' dopo la precedente (`--i`).
- * Tornando su, le parole spariscono nello stesso ordine al contrario.
- *
- * Solo opacità e spostamento: il browser li anima fuori dal thread
- * principale, anche sul telefono. Dove le animazioni legate allo scroll non
- * ci sono (Firefox) e con il movimento ridotto, la frase è semplicemente lì.
+ * Le parole compaiono seguendo lo scroll, senza JS (view-timeline): da quando
+ * la frase entra dal fondo a quando arriva a metà, una dopo l'altra (--i).
+ * Solo opacità e translate, così gira fuori dal thread principale. Dove non è
+ * supportato (Firefox) o con movimento ridotto la frase è semplicemente lì.
  */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {

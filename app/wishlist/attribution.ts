@@ -1,17 +1,7 @@
-/**
- * Da dove è arrivato chi si iscrive: il sito che l'ha mandato (`referrer`) e
- * la campagna (`utm_*`).
- *
- * Perché passano da campi hidden e non dagli header: la Server Action è un
- * POST che parte da /wishlist, quindi dentro l'action `referer` vale sempre
- * "/wishlist" — la sorgente vera si vede solo al render della pagina, un
- * passaggio prima. Gli UTM stessa storia: stanno nella query di quella prima
- * visita, e dopo il redirect non ci sarebbero più.
- *
- * Ne consegue che sono valori che arrivano dal client, falsificabili da
- * chiunque si costruisca una query o un POST a mano. Va bene: servono a sapere
- * quale post ha funzionato, non a decidere qualcosa.
- */
+// Attribuzione: da che sito arriva chi si iscrive (referrer) e da che campagna (utm_*).
+// Passano da campi hidden perché nell'action il referer è sempre la nostra
+// pagina e gli utm dopo il redirect non ci sono più. Sono falsificabili, ma
+// servono solo a capire quale post ha funzionato.
 import { headers } from "next/headers";
 import { first } from "./params";
 
@@ -26,7 +16,7 @@ type Field = (typeof ATTRIBUTION_FIELDS)[number];
 
 export type Attribution = Record<Field, string>;
 
-/** Nessuna attribuzione: il form della pagina pronta, prima di leggere la visita. */
+/** per il form vuoto della pagina statica */
 export const NO_ATTRIBUTION: Attribution = {
   referrer: "",
   utm_source: "",
@@ -34,8 +24,7 @@ export const NO_ATTRIBUTION: Attribution = {
   utm_campaign: "",
 };
 
-// Un referrer è una URL e può essere lungo; gli utm_* sono etichette. Oltre,
-// è qualcuno che sta provando a scrivere in tabella.
+// limiti di lunghezza: oltre è spazzatura
 const LIMITS: Record<Field, number> = {
   referrer: 512,
   utm_source: 128,
@@ -43,19 +32,12 @@ const LIMITS: Record<Field, number> = {
   utm_campaign: 128,
 };
 
-/**
- * Via i caratteri di controllo: finiscono in colonne che si rileggono nei log
- * e in un CSV esportato, dove un a-capo infilato qui dentro spezza la riga.
- */
+// via i caratteri di controllo, che spezzerebbero le righe nei log e nei CSV
 function clean(value: string, max: number): string {
   return value.replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, max);
 }
 
-/**
- * Solo i referrer esterni: chi passa dalla home alla wishlist non è una
- * sorgente ma una navigazione interna, e registrarla vorrebbe dire tenersi una
- * colonna piena del proprio dominio.
- */
+// Solo referrer esterni: passare dalla home alla wishlist non è una sorgente.
 function externalReferrer(list: Headers): string {
   const referer = list.get("referer");
   if (!referer) return "";
@@ -63,16 +45,13 @@ function externalReferrer(list: Headers): string {
   try {
     return new URL(referer).host === list.get("host") ? "" : referer;
   } catch {
-    // Un `referer` che non è una URL non arriva da un browser: si ignora.
+    // un referer che non è un URL non viene da un browser
     return "";
   }
 }
 
-/**
- * Letta dalla pagina, che la rimette nel form. `referrer` viene dagli header
- * alla prima visita; dopo un redirect d'errore è già nella query, e quello
- * negli header punterebbe ormai a noi stessi.
- */
+// Letta dalla pagina e rimessa nel form. Dopo un redirect d'errore il referrer
+// è già nella query (quello negli header saremmo noi).
 export async function readAttribution(
   params: Record<string, string | string[] | undefined>,
 ): Promise<Attribution> {
@@ -88,7 +67,7 @@ export async function readAttribution(
   };
 }
 
-/** Letta dall'action dai campi hidden, con gli stessi limiti. */
+/** letta dall'action, con gli stessi limiti */
 export function attributionFromForm(formData: FormData): Attribution {
   const read = (field: Field) => {
     const value = formData.get(field);
@@ -103,20 +82,12 @@ export function attributionFromForm(formData: FormData): Attribution {
   };
 }
 
-// Il nome di un tag su Mailchimp ha un limite di lunghezza: oltre, il tag non
-// si crea. Gli utm_* stanno già sotto i 128, il prefisso li può spingere oltre.
+// Mailchimp non crea tag troppo lunghi, e il prefisso può sforare
 const TAG_MAX = 100;
 
-/**
- * L'attribuzione come tag Mailchimp (`utm_source:instagram`): i tag si creano
- * da soli alla prima assegnazione, senza campi da configurare sull'audience, e
- * servono a fare segmenti per canale. Chi rientra da un altro post ne aggiunge
- * di nuovi senza perdere i vecchi.
- *
- * Del referrer si tiene solo il dominio: è «il sito che ti ha mandato qui»,
- * come dice l'informativa, e una URL intera si porta dietro query con
- * identificativi di tracciamento (`fbclid`, `gclid`) che non ci servono.
- */
+// L'attribuzione diventa tag Mailchimp (es. utm_source:instagram), che si
+// creano da soli e servono per i segmenti. Del referrer tengo solo il dominio:
+// l'URL intero si porta dietro roba come fbclid e gclid.
 export function attributionTags(attribution: Attribution): string[] {
   const tags: string[] = [];
 
@@ -136,13 +107,12 @@ function referrerHost(referrer: string): string {
   try {
     return new URL(referrer).host;
   } catch {
-    // Arriva da un campo hidden: un valore che non è una URL l'ha scritto
-    // qualcuno a mano, e non è una sorgente.
+    // arriva da un campo hidden: se non è un URL l'ha scritto qualcuno a mano
     return "";
   }
 }
 
-/** Solo i campi valorizzati, per rimetterli nella query di un redirect. */
+/** solo i campi pieni, da rimettere nella query del redirect */
 export function attributionParams(
   attribution: Attribution,
 ): Record<string, string> {
